@@ -3,12 +3,11 @@ import { InventoryRecord } from "../../models/Inventory Models/EqMaintainModel.j
 import mongoose from "mongoose";
 import { asyncHandler } from "../../middleware/errorMiddleware.js";
 import { createNotFoundError, createValidationError } from "../../utils/errors.js";
-import { protect, authorize } from "../../middleware/auth.js";
 
 const router = express.Router();
 
 // Save a new inventory record
-router.post('/', protect, authorize('user'),asyncHandler(async (request, response) => {
+router.post('/', asyncHandler(async (request, response) => {
         const {
             Eq_machine_main,
             Eq_id_main,
@@ -42,13 +41,13 @@ router.post('/', protect, authorize('user'),asyncHandler(async (request, respons
 }));
 
 // Get all inventory records
-router.get('/',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.get('/', asyncHandler(async (request, response) => {
         const inventoryrecords = await InventoryRecord.find({});
         return response.success({ count: inventoryrecords.length, data: inventoryrecords });
 }));
 
 // Get inventory record by ID
-router.get('/:id',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.get('/:id', asyncHandler(async (request, response) => {
         const { id } = request.params;
 
         // Ensure id is not undefined
@@ -68,7 +67,7 @@ router.get('/:id',protect, authorize('user'), asyncHandler(async (request, respo
 }));
 
 // Update inventory record
-router.put('/:id',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.put('/:id', asyncHandler(async (request, response) => {
         const { id } = request.params;
         
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -104,7 +103,7 @@ router.put('/:id',protect, authorize('user'), asyncHandler(async (request, respo
 }));
 
 // Delete inventory record
-router.delete('/:id',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.delete('/:id', asyncHandler(async (request, response) => {
         const { id } = request.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             throw createValidationError('Invalid ID format');

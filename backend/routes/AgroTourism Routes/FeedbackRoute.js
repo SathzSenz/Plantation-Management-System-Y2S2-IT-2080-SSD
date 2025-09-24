@@ -4,14 +4,12 @@ import mongoose from 'mongoose';
 import Feedback from '../../models/AgroTourism Models/FeedbackModel.js';
 import { asyncHandler } from '../../middleware/errorMiddleware.js';
 import { createNotFoundError, createValidationError } from '../../utils/errors.js';
-import { protect, authorize } from "../../middleware/auth.js";
-
 
 // Create an Express router
 const router = express.Router();
 
 // Route to save a new feedback
-router.post('/', protect, authorize('user'),asyncHandler(async (req, res) => {
+router.post('/', asyncHandler(async (req, res) => {
         // Extract data from the request body
         const { name, email, feedback, rating } = req.body;
 
@@ -28,7 +26,7 @@ router.post('/', protect, authorize('user'),asyncHandler(async (req, res) => {
 }));
 
 // Route to get all feedbacks from the database
-router.get('/',protect, authorize('user'), asyncHandler(async (req, res) => {
+router.get('/', asyncHandler(async (req, res) => {
         // Fetch all feedback documents from the database
         const feedbacks = await Feedback.find({});
 
@@ -37,7 +35,7 @@ router.get('/',protect, authorize('user'), asyncHandler(async (req, res) => {
 }));
 
 // Route to get a feedback by ID
-router.get('/:id',protect, authorize('user'), asyncHandler(async (req, res) => {
+router.get('/:id', asyncHandler(async (req, res) => {
         // Extract the feedback ID from the request parameters
         const { id } = req.params;
 
@@ -58,7 +56,7 @@ router.get('/:id',protect, authorize('user'), asyncHandler(async (req, res) => {
 }));
 
 // Route to update a feedback
-router.put('/:id',protect, authorize('user'), asyncHandler(async (req, res) => {
+router.put('/:id', asyncHandler(async (req, res) => {
         // Extract the feedback ID from the request parameters
         const { id } = req.params;
 
@@ -90,7 +88,7 @@ router.put('/:id',protect, authorize('user'), asyncHandler(async (req, res) => {
 }));
 
 // Route to delete a feedback
-router.delete('/:id',protect, authorize('user'), asyncHandler(async (req, res) => {
+router.delete('/:id', asyncHandler(async (req, res) => {
         // Extract the feedback ID from the request parameters
         const { id } = req.params;
 

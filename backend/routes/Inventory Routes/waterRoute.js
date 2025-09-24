@@ -3,12 +3,11 @@ import { WaterRecord } from "../../models/Inventory Models/waterModel.js";
 import mongoose from "mongoose";
 import { asyncHandler } from "../../middleware/errorMiddleware.js";
 import { createNotFoundError, createValidationError } from "../../utils/errors.js";
-import { protect, authorize } from "../../middleware/auth.js";
 
 const router = express.Router();
 
 // Save a new water record
-router.post('/',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.post('/', asyncHandler(async (request, response) => {
         const {
             water_level1,
             water_level2,
@@ -30,13 +29,13 @@ router.post('/',protect, authorize('user'), asyncHandler(async (request, respons
 }));
 
 // Get all water records
-router.get('/',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.get('/', asyncHandler(async (request, response) => {
         const waterRecords = await WaterRecord.find({});
         return response.success({ count: waterRecords.length, data: waterRecords });
 }));
 
 // Get water record by ID
-router.get('/:id',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.get('/:id', asyncHandler(async (request, response) => {
         const { id } = request.params;
         if (!id) {
             throw createValidationError('ID parameter is required');
@@ -52,7 +51,7 @@ router.get('/:id',protect, authorize('user'), asyncHandler(async (request, respo
 }));
 
 // Update water record
-router.put('/:id',protect, authorize('user'), asyncHandler(async (request, response) => {
+router.put('/:id', asyncHandler(async (request, response) => {
         const { id } = request.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             throw createValidationError('Invalid ID format');
@@ -80,7 +79,7 @@ router.put('/:id',protect, authorize('user'), asyncHandler(async (request, respo
 }));
 
 // Delete water record
-router.delete('/:id', protect, authorize('user'),asyncHandler(async (request, response) => {
+router.delete('/:id', asyncHandler(async (request, response) => {
         const { id } = request.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             throw createValidationError('Invalid ID format');
