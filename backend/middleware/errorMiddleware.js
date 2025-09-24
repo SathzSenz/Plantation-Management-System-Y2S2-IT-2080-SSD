@@ -1,9 +1,7 @@
 import { AppError, isOperationalError } from '../utils/errors.js';
 
 export function requestIdMiddleware(req, res, next) {
-    // Security: request correlation without leaking internals
-    // Adds X-Request-Id so logs can be matched to responses
-    // (does not expose stack traces or internal details to clients)
+    // simple request id using timestamp and random
     const random = Math.random().toString(36).slice(2, 8);
     req.id = req.id || `${Date.now().toString(36)}-${random}`;
     res.setHeader('X-Request-Id', req.id);
@@ -11,12 +9,11 @@ export function requestIdMiddleware(req, res, next) {
 }
 
 export function notFoundMiddleware(req, res, next) {
-    // Security: standardized 404 without exposing route internals
     next(new AppError(`Route ${req.method} ${req.originalUrl} not found`, 404, undefined, true));
 }
 
 export function errorHandler(err, req, res, next) {
-    // Security: explicit CSRF handling (prevents CSRF vulnerability)
+    // Handle CSRF errors explicitly
     if (err && (err.code === 'EBADCSRFTOKEN' || err.name === 'EBADCSRFTOKEN')) {
         return res.status(403).json({
             success: false,
@@ -24,7 +21,6 @@ export function errorHandler(err, req, res, next) {
         });
     }
 
-    // Security: default to 500 when status code is not trustworthy
     const statusCode = err.statusCode && Number.isInteger(err.statusCode) ? err.statusCode : 500;
     const isOp = isOperationalError(err);
 
@@ -32,17 +28,15 @@ export function errorHandler(err, req, res, next) {
         success: false,
         error: {
             code: statusCode,
-            // Security: only expose message for operational errors marked as safe
             message: isOp && err.expose ? err.message : 'Internal server error',
         }
     };
 
-    // Security: include details only when explicitly marked safe
     if (isOp && err.expose && err.details) {
         payload.error.details = err.details;
     }
 
-    // Security: log full error for operators; clients get sanitized payload
+    // Log full error with request id for correlation
     const logContext = {
         requestId: req.id,
         method: req.method,
@@ -56,7 +50,6 @@ export function errorHandler(err, req, res, next) {
 }
 
 export function asyncHandler(fn) {
-    // Security & reliability: ensure async errors hit centralized handler
     return function wrapped(req, res, next) {
         Promise.resolve(fn(req, res, next)).catch(next);
     };
