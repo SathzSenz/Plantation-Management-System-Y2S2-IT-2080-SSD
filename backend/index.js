@@ -82,10 +82,10 @@ app.use(requestIdMiddleware);
 app.use(attachResponseHelpers);
 
 // CSRF protection (cookie-based secret)
-// Note: For cross-site SPA (frontend on a different domain) the CSRF secret cookie
-// must use SameSite 'none'. Make this configurable via env for dev/prod parity.
-const CSRF_SAMESITE = (process.env.CSRF_COOKIE_SAMESITE || (process.env.NODE_ENV === 'production' ? 'none' : 'lax'));
-const CSRF_SECURE = (process.env.CSRF_COOKIE_SECURE ? process.env.CSRF_COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production');
+// For development with different ports, we use SameSite=Lax (default for same-site)
+// Note: Chrome/browsers treat localhost:3000 and localhost:5555 as same-site for SameSite=Lax
+const CSRF_SAMESITE = process.env.CSRF_COOKIE_SAMESITE || 'lax';
+const CSRF_SECURE = process.env.CSRF_COOKIE_SECURE === 'true' || false;
 
 const csrfProtection = csurf({
     cookie: {

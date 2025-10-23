@@ -1,8 +1,11 @@
 import axios from 'axios';
 
 // Axios instance with credentials for CSRF-protected API
+// In development, use relative URLs so the proxy works (same-origin for cookies)
+// In production, use the full API URL
+const isDevelopment = process.env.NODE_ENV === 'development';
 export const api = axios.create({
-    baseURL: process.env.REACT_APP_API_BASE_URL || 'https://elemahana-backend.vercel.app',
+    baseURL: isDevelopment ? '' : (process.env.REACT_APP_API_BASE_URL || 'https://elemahana-backend.vercel.app'),
     headers: {
         'Content-Type': 'application/json',
     },

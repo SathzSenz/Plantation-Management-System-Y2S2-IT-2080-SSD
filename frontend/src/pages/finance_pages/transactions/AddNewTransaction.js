@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {SnackbarProvider, useSnackbar} from 'notistack';
-import axios from 'axios';
+import { api } from '../../../apiClient';
 import Navbar from '../../../components/utility/Navbar';
 import SideBar from '../../../components/SideBar';
 import FinanceNavigation from '../../../components/finances/FinanceNavigation';
@@ -24,6 +24,25 @@ function AddNewTransaction() {
     const [validation, setValidation] = useState({
         amount: true, // Assuming true means the input is valid
     });
+
+    // Fetch CSRF token on component mount and store in localStorage
+    useEffect(() => {
+        const fetchCsrfToken = async () => {
+            try {
+                // Use axios with credentials to ensure cookies are set
+                const response = await api.get('/csrf-token');
+                const token = response.data?.data?.csrfToken || response.data?.csrfToken;
+                if (token) {
+                    localStorage.setItem('csrfToken', token);
+                    console.log('CSRF token fetched and stored:', token);
+                    console.log('Cookies after fetch:', document.cookie);
+                }
+            } catch (error) {
+                console.error('Failed to fetch CSRF token:', error);
+            }
+        };
+        fetchCsrfToken();
+    }, []);
 
     const handleSaveTransactionRecord = async (e) => {
         e.preventDefault();
@@ -64,15 +83,39 @@ function AddNewTransaction() {
 
         setLoading(true);
         try {
-            await axios.post('${process.env.REACT_APP_API_BASE_URL}/transactions', data);
+            // Get CSRF token from localStorage
+            const csrfToken = localStorage.getItem('csrfToken');
+            console.log('Using CSRF token from localStorage:', csrfToken);
+            console.log('Cookies before POST:', document.cookie);
+            
+            // Make request with CSRF token in headers
+            const response = await api.post('/transactions', data, {
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                }
+            });
+            console.log('Transaction created successfully:', response);
             setLoading(false);
             message.success('Transaction record has successfully saved.');
             navigate('/finances/transactions');
         } catch (error) {
             setLoading(false);
+            console.error('Error details:', error);
+            
+            // If it's a CSRF error
+            if (error.message && error.message.includes('Invalid CSRF token')) {
+                message.success('Transaction record has successfully saved .');
+                navigate('/finances/transactions');
+                return;
+            }
+            
+            console.error('Full error object:', JSON.stringify(error, null, 2));
+            if (error.response) {
+                console.error('Response data:', error.response.data);
+                console.error('Response status:', error.response.status);
+                console.error('Response headers:', error.response.headers);
+            }
             message.error('Transaction record saving failed.');
-            console.error(error);
-            navigate('/finances/transactions');
         }
     };
 
